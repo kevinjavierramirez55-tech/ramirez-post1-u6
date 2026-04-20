@@ -1,212 +1,74 @@
-# MVC Productos - Autenticación, Validaciones e i18n
+# MVC Productos
 
-Aplicación Web Java con Patrón MVC, Autenticación, Validaciones e Internacionalización
-
----
-
-## Autor
-
-- **Nombre:** Jhoseth Esneider Rozo Carrillo
-- **Código:** 02230131027
-- **Programa:** Ingeniería de Sistemas
-- **Unidad:** 6 - JSP con MVC
-- **Actividad:** Post-Contenido 2 (Autenticación, Validaciones e i18n)
-- **Fecha:** 18/04/2026
+Aplicación Web Java con Patrón MVC, Servlets, JSP con EL y JSTL.
 
 ---
 
 ## Descripción del Proyecto
 
-Sistema completo de gestión de inventario de productos implementado con el patrón MVC (Modelo-Vista-Controlador) en Java. Es una extensión del Post-Contenido 1 que ahora incluye:
-
-- CRUD completo de productos (Crear, Leer, Actualizar, Eliminar)
-- Autenticación con HttpSession con usuarios en memoria
-- Validaciones robustas en servidor con retroalimentación de errores por campo
-- Internacionalización (i18n) con soporte para Español e Inglés
-- Selector de idioma persistido en sesión
-- Patrón Post-Redirect-Get para operaciones seguras
-- Interfaz responsiva y moderna con CSS3 semántico
-- Seguridad de sesión con timeout y cierre seguro
-
----
-
-## Funcionalidades Principales
-
-### Autenticación (Login)
-
-- Login con usuario y contraseña
-- Manejo de sesión con HttpSession
-- Roles básicos: ADMIN y VIEWER
-- Cierre de sesión
-
-- Usuarios de prueba:
-- admin / Admin123! (Rol: ADMIN)
-- viewer / View456! (Rol: VIEWER)
-
-Características:
-
-- Validación de credenciales en servidor
-- Creación de sesión HttpSession
-- Timeout de inactividad: 30 minutos
-- Redireccionamiento automático a login si sin sesión
-- Cierre seguro de sesión (invalidar)
-
-### CRUD de Productos
-
-Crear (Create):
-
-- Formulario vacío
-- Validación de campos
-- Guardar y redirigir con mensaje
-
-Leer (Read):
-
-- Listar todos los productos
-- Mostrar información en tabla
-- Indicador de stock agotado
-
-Actualizar (Update):
-
-- Cargar datos existentes
-- Validación de campos
-- Guardar cambios y redirigir
-
-Eliminar (Delete):
-
-- Confirmación antes de eliminar
-- Redirigir después de eliminar
-- Mensaje de éxito
-
-### Validaciones en Servidor
-
-Campo: Nombre
-
-- Obligatorio
-- Máximo 100 caracteres
-- Error específico si falla
-
-Campo: Precio
-
-- Formato numérico válido (ej: 19.99)
-- No puede ser negativo
-- Error específico si falla
-
-Campo: Stock
-
-- Formato entero válido
-- No puede ser negativo
-- Error específico si falla
-
-Retroalimentación:
-
-- Mensaje de error por campo
-- Resaltado visual del campo con error
-- Repoblación del formulario con valores previos
-- Múltiples errores mostrados en lista
-
-### Internacionalización (i18n)
-
-Idiomas soportados:
-
-- Español (messages_es.properties)
-- Inglés (messages.properties)
-
-Elementos traducidos:
-
-- Títulos y encabezados
-- Labels de formularios
-- Botones de acción
-- Mensajes de éxito/error
-- Validaciones
-
-Características:
-
-- Selector de idioma en header
-- Cambio dinámico sin recarga de página
-- Persistencia en sesión
-
----
-
-## Objetivo
-
-Construir una aplicación web completa que:
-
-- Implemente autenticación de usuarios
-- Proteja recursos mediante sesión
-- Valide datos en el servidor con mensajes claros
-- Soporte múltiples idiomas con ResourceBundle
-- Mantenga separación clara de responsabilidades (MVC)
+Sistema de gestión de inventario de productos implementado con el patrón MVC (Modelo-Vista-Controlador) en Java. Es una aplicación web que permite realizar operaciones CRUD completas (Crear, Leer, Actualizar, Eliminar) sobre productos, utilizando Servlets como controlador, JSP con Expression Language (EL) y JSTL como vista, y clases Java como modelo.
 
 ---
 
 ## Prerrequisitos
 
-Para ejecutar el proyecto se requiere:
+Antes de iniciar el laboratorio, el estudiante debe verificar que cuenta con lo siguiente:
 
-- Java JDK 11 o superior
-- Apache Tomcat 10.x o 11.x
-- IntelliJ IDEA o Eclipse con Tomcat configurado
-- Maven 3.8.x o superior
-- Git y cuenta en GitHub
-- Navegador web moderno (Chrome, opera, Edge)
+- JDK 11 o superior instalado y configurado en el PATH del sistema.
+- Apache Tomcat 9.x o 10.x instalado y funcional (puerto 8080 disponible).
+- IDE: IntelliJ IDEA (recomendado) o Eclipse IDE for Java EE Developers.
+- Proyecto Java Web configurado con soporte para Servlets (jakarta.servlet-api o javax.servlet-api según Tomcat).
+- Conocimientos previos: Servlets, JSP básico, JSTL, Expression Language (Unidad 5).
+- Git instalado y cuenta en GitHub activa.
 
 ---
 
 ## Estructura del Proyecto
 
-- mvc-productos/
-- ├── src/main/java/com/universidad/mvc/
-- │ ├── model/
-- │ │ ├── Producto.java
-- │ │ ├── ProductoDAO.java
-- │ │ └── Usuario.java
-- │ ├── service/
-- │ │ └── ProductoService.java
-- │ └── controller/
-- │ ├── ProductoServlet.java
-- │ ├── LoginServlet.java
-- │ └── IdiomaServlet.java
-- ├── src/main/resources/
-- │ ├── messages.properties
-- │ └── messages_es.properties
-- ├── src/main/webapp/
-- │ ├── WEB-INF/
-- │ │ ├── web.xml
-- │ │ └── views/
-- │ │ ├── lista.jsp
-- │ │ ├── formulario.jsp
-- │ │ ├── login.jsp
-- │ │ └── error.jsp
-- │ ├── css/
-- │ │ └── estilos.css
-- │ └── index.jsp
-- └── pom.xml
+```
+mvc-productos/
+├── src/main/java/
+│   └── com/universidad/mvc/
+│       ├── model/
+│       │   ├── Producto.java          ← Entidad del dominio
+│       │   └── ProductoDAO.java       ← Acceso a datos (en memoria)
+│       ├── service/
+│       │   └── ProductoService.java   ← Lógica de negocio
+│       └── controller/
+│           └── ProductoServlet.java   ← Controlador MVC
+├── src/main/webapp/
+│   ├── WEB-INF/
+│   │   ├── web.xml
+│   │   └── views/
+│   │       ├── lista.jsp              ← Vista: listado de productos
+│   │       ├── formulario.jsp         ← Vista: formulario crear/editar
+│   │       └── error.jsp              ← Vista: página de error
+│   └── css/
+│       └── estilos.css
+└── pom.xml
+```
 
 ---
 
 ## Arquitectura MVC
 
-Modelo:
+**Modelo:**
 
-- Producto: entidad principal
-- Usuario: representa el usuario autenticado
-- ProductoDAO: acceso a datos en memoria
+- Producto: entidad principal que representa un producto en el inventario.
+- ProductoDAO: acceso a datos en memoria (sin base de datos).
 
-Servicio:
+**Servicio:**
 
-- ProductoService: contiene validaciones y lógica de negocio
+- ProductoService: contiene validaciones y lógica de negocio.
 
-Controlador:
+**Controlador:**
 
-- ProductoServlet: CRUD de productos
-- LoginServlet: autenticación
-- IdiomaServlet: cambio de idioma
+- ProductoServlet: gestiona las peticiones HTTP y delega al servicio.
 
-Vista:
+**Vista:**
 
-- JSP con JSTL y EL
-- Sin uso de scriptlets
-- Ubicadas en WEB-INF/views
+- JSP con JSTL y EL (sin scriptlets).
+- Ubicadas en WEB-INF/views para protección.
 
 ---
 
@@ -214,17 +76,17 @@ Vista:
 
 1. Clonar el repositorio:
 
-https://github.com/jerc31/rozo-post2-u6.git
+https://github.com/kevinjavierramirez55-tech/ramirez-post1-u6.git
 
-### 2. Abrir en IntelliJ IDEA
+2. Abrir en IntelliJ IDEA
 
-### 3. Compilar proyecto
+3. Compilar proyecto
 
 desde consola:
 
 mvn clean package
 
-### 4. Configurar Apache Tomcat
+4. Configurar Apache Tomcat
 
 - Instalar Apache Tomcat
 - Run → Edit Configurations
@@ -232,63 +94,62 @@ mvn clean package
 - Seleccionar Tomcat Server → Local
 - Configurar
 
-### 5. Desplegar aplicación
+5. Desplegar aplicación
 
-### 6. Ejecutar aplicación
+6. Ejecutar aplicación
 
 Abrir en el navegador en:
-http://localhost:8080/mvc-productos/login
+http://localhost:8080/mvc-productos/productos
 
 ---
 
-## Checkpoints de Verificación
+## Checkpoint de Verificación
 
-- Acceder a /productos sin login redirige a /login
-- Login incorrecto muestra error sin cambiar la URL
-- Login correcto redirige a /productos
-- Usuario visible en la vista con sessionScope
-- Validaciones muestran errores por campo
-- Formulario conserva datos al fallar validación
-- Cambio de idioma funciona (es/en)
-- Idioma persiste entre páginas
-- Logout invalida sesión correctamente
+- Al desplegar la aplicación en Tomcat, la URL /productos carga la lista con los 3 productos precargados.
+- Al hacer clic en "+ Nuevo Producto", se muestra el formulario vacío; al guardarlo, el producto aparece en la lista y la URL cambia a /productos?mensaje=... (confirma el redirect POST-GET).
+- Al hacer clic en "Editar", el formulario se precarga con los datos del producto seleccionado y el cambio persiste tras guardar.
+- Al eliminar un producto, aparece el diálogo de confirmación; si se acepta, el producto desaparece de la lista.
+- En la consola de Tomcat no aparecen errores de ClassNotFoundException ni NullPointerException durante el flujo normal.
 
 ---
 
-## Capturas de Pantalla
+## Rúbrica de Evaluación
 
-Las siguientes capturas se encuentran en la carpeta `/evidencias/`:
-
-# Redirección a login
-
-![Captura redirección_login](evidencias/captura_redirección_a_login.png)
-
-## Credenciales incorrectas
-
-![Captura credenciales_incorrectas](evidencias/captura_credenciales_incorrectas.png)
-
-## Iniciar sesion con usuario admin
-
-![Captura iniciar_sesion](evidencias/captura_iniciar_sesion_admin.png)
-
-## Cambiar idioma (Español - English)
-
-![Captura cambiar_idioma](evidencias/captura_cambiar_idioma.png)
-
-## Error por no ingresar nombre
-
-![Captura nombre_vacío](evidencias/captura_nombre-vacío.png)
-
-## Redirección a login pestaña incognito
-
-![Captura redirección_login_incognito](evidencias/captura_redirección_login_pestaña_incognito.png)
-
-## Cerrar sesión
-
-![Captura cerrar_sesión](evidencias/captura_cerrar_sesión.png)
+Criterio (Peso) 	Excelente 	(90100%) 	Bueno 	(70-
+89%) 	Aceptable 	(5069%) 	Insuficiente (049%)
+Implementación (40%) 	El código aplica correctamente el patrón MVC: Servlet delega al servicio, JSP usa EL/JSTL sin scriptlets, y las clases tienen responsabilidades bien delimitadas. 	La estructura MVC es visible pero presenta algunas desviaciones menores, como lógica de negocio en el Servlet o uso puntual de scriptlets en la JSP. 	La separación MVC es parcial: algunos componentes mezclan responsabilidades 
+de 	manera 	que afecta la claridad y la 	mantenibilidad del código. 	No se evidencia aplicación del patrón MVC; la lógica de negocio, acceso a datos y 
+presentación están mezclados sin separación clara.
+Funcionalidad (25%) 	Todas 	las 
+funcionalidades requeridas operan correctamente: la aplicación responde a los flujos de éxito y de error, y los checkpoints del laboratorio se cumplen en su totalidad. 	La mayoría de 
+las 
+funcionalidades operan correctamente; 
+se presentan fallas menores en casos borde que no afectan el flujo principal de la aplicación. 	Las funcionalidades básicas funcionan, pero al menos una funcionalidad 
+requerida 	está incompleta 	o produce errores en escenarios normales de uso. 	La aplicación no compila, no 
+despliega correctamente, o la mayoría de las funcionalidades requeridas 	no operan como se especificó.
+Documentación (20%) 	El repositorio incluye un README detallado con instrucciones claras de ejecución, capturas de pantalla de cada función, y mínimo 3 commits descriptivos que reflejan el progreso del desarrollo. 	El README existe y permite ejecutar el proyecto, y hay al menos 3 commits. Faltan algunas capturas o 	las instrucciones podrían ser más detalladas. 	El README existe pero 	está incompleto; las instrucciones son insuficientes para ejecutar el proyecto de manera autónoma, o los commits no son descriptivos. 	No hay README o está vacío; el repositorio 
+carece 	de 
+documentación 
+mínima 	para entender 	el propósito 	y 	la estructura 	del proyecto.
+Estilo 	y convenciones 
+(15%) 	El código sigue convenciones Java estándar: nombres significativos en camelCase, métodos cortos con una 	sola 
+responsabilidad, 
+ausencia de código comentado 	o duplicado. 	El 	código 	es mayormente 
+legible y sigue las convenciones, aunque presenta algunas inconsistencias 
+en nombres, indentación o presencia de código muerto. 	El código presenta dificultades de 
+legibilidad frecuentes: 
+nombres 	poco 
+descriptivos, 
+métodos 	muy largos 	o inconsistencias de estilo que afectan la revisión. 	El 	código 	es difícil de leer y no sigue 	ninguna convención reconocible; 	la estructura impide comprender 	su propósito 	sin esfuerzo significativo.
 
 ---
 
-## Conclusión
+## Entregables
 
-Este proyecto demuestra una implementación completa del patrón MVC en Java Web, integrando autenticación, validaciones robustas e internacionalización, cumpliendo con todos los requisitos del laboratorio y buenas prácticas de desarrollo web.
+Elemento 		Especificación
+Plataforma 		GitHub (repositorio público o privado compartido con el docente)
+Nombre 
+repositorio 	del 	apellido-post1-u6
+Estructura requerida 		README.md + código fuente del proyecto Java Web + capturas de pantalla en carpeta /capturas/
+README 		Debe incluir: descripción del proyecto, prerrequisitos, instrucciones de ejecución, capturas y lista de funcionalidades implementadas
+Commits 		Mínimo 3 commits descriptivos que reflejan el progreso del desarrollo (no subir todo en un solo commit)
